@@ -1,0 +1,126 @@
+---
+title: "The Dashboard Without a Dashboard: Generative UI with Jev and json-render"
+description: "I built Zero Dash, an analytics demo where the canvas starts empty and becomes the answer. Here is how it works, why it stays safe with business data, and where it falls short."
+date: "2026-12-05"
+url: "/"
+hero: "/images/blog/posts/cover/zero-dash-generative-ui-en.png"
+tags: ["react", "typescript", "nextjs"]
+published: true
+lang: 'en'
+---
+
+Most analytics tools ship a fixed grid of charts, and now many add a chat box on the side. You ask a question, you get a paragraph, and the dashboard next to it does not move. When the question does not fit one of the saved reports, you export to Excel and build the chart yourself.
+
+Zero Dash is my attempt at something different. The shell stays still and the canvas starts empty. You ask by text or by voice, and the canvas turns into the answer, with metrics, charts and tables picked for that question. I called it a dashboard without a dashboard, because the dashboard only exists once you ask.
+
+You can try it at [jevdash.vercel.app](https://jevdash.vercel.app), and the code is in [zero-dashboard](https://github.com/fraineralex/zero-dashboard). This post covers the real architecture, what I would trust it with, and what I would not. If you want the background on json-render and Jev first, I wrote about them in [Generative UI Gets Practical with json-render and jev](/en/blog/jev-generative-ui).
+
+## The problem with fixed dashboards
+
+A fixed dashboard answers the questions someone predicted when they built it. That works until a real question shows up.
+
+- It crosses modules, like payroll against purchases against sales for one month.
+- It needs precision, like credit notes that are still unused, largest first.
+- It needs trust. If a model can invent a number, finance will stop looking at the screen.
+
+The chat sidebar fixes the first two only halfway, and it makes the third one worse. Numbers inside a paragraph are hard to check and impossible to explore.
+
+## How it works
+
+The path from question to screen has five steps.
+
+![Diagram of the Zero Dash pipeline: question, plan, allowed fields, Spec, registry, with a fidelity check and an unavailable canvas fallback](/images/blog/posts/content/zero-dash-pipeline.webp)
+
+1. **Question.** A click, a suggestion, typed text or a voice transcript all go to the same `/api/compose` route. Voice uses the browser's Web Speech API, so there is no paid speech service involved.
+2. **Plan.** Many requests match a prepared recipe and run with no model at all. For a new ERP question, a small planner model (I call it Luna in the code) writes a declarative plan. It is a short JSON object, not a UI tree.
+3. **Allowed fields.** The plan can only reference sources, dimensions and measures that the server declares. The server runs the query, not the model.
+4. **Spec.** The server turns the result into a json-render Spec and validates it against the catalog.
+5. **Registry.** The browser maps each catalog type to a real React component, built on shadcn style charts and Recharts. A Spec that fails catalog validation is rejected before it renders.
+
+The plan is a typed object, and the server validates it before it runs anything. This is the `BusinessPlan` type from the repo, trimmed to the fields that matter here.
+
+```ts
+export type BusinessPlan = {
+  source: ErpCollection;
+  period: "today" | "yesterday" | "thisMonth" | "previousMonth" | "all";
+  measures: { field: string; label: string; aggregation?: "sum" | "average" | "min" | "max" | "distinctCount" }[];
+  filters?: BusinessFilter[];
+  groupBy?: string;
+  orderBy?: BusinessOrder;
+  view: "summary" | "bar" | "pie" | "line" | "table" | "matrix" | "heatmap" | "scatter";
+  limit: number;
+  title: string;
+};
+```
+
+There is no field for SQL, JSX or a number. The model picks a source, measures, filters, a grouping and a chart type. Everything else is code I can test.
+
+The allowed fields live in one table in the server code. These are three of the seventeen collections in the demo.
+
+```ts
+purchaseOrders: { dimensions: ["id", "date", "supplier", "status"], measures: ["items", "amount"] },
+creditNotes: { dimensions: ["id", "date", "customer", "invoiceId", "status"], measures: ["amount", "appliedAmount", "remainingAmount"] },
+stock: { dimensions: ["id", "product", "warehouse", "status"], measures: ["available", "minimum", "unitCost"] },
+```
+
+## Why it is safe to try with business data
+
+I want to be careful here. This is a demo on fictional data, and I am not claiming it is production security. What I can say is what the design does on purpose.
+
+- **Read only.** The provider the server queries exposes a single `list` method. There is nothing to write with.
+- **Allowlisted fields.** A plan that names an unknown field, too many filters or an unsupported chart is rejected before anything runs.
+- **Numbers come from code.** Totals and rankings are computed on the server from records. The model never types a figure into the canvas.
+- **Fidelity check.** Before a view is shown, `requestFidelityIssue` compares it with what was asked. It looks at chart type, period, ranking direction, matrix axes and compound requests with several views. If a generated view fails, the server asks for one corrected plan. If that fails too, the user sees an explicit "unavailable" canvas.
+- **Deterministic fallback.** Navigation and the known drill-downs never wait for a model. If a model call errors or times out, the app falls back to the prepared view instead of showing something invented. Without an AI Gateway key, prepared questions still work and new ones say they cannot be answered.
+
+There are also a few plain limits on the route. Requests are capped at 64,000 characters, the question itself at 500, and a simple in-memory limiter allows 20 requests a minute per client. The rest is tested. The repo has more than 400 Vitest cases, and many of them cover exactly this kind of reconciliation, like credit notes and payroll totals.
+
+## Where Jev fits, and how it compares
+
+Jev has two jobs in Zero Dash, and it helps to be exact about them. The first is a small decision before composing. It chooses whether to reuse a recipe, compose from existing blocks or flag a gap. The second is layout on the SaaS analytics path, where `experimental_composeSpec` picks from a bounded set of candidate blocks. Jev never receives the raw dataset. For ERP questions the plan comes from Luna and the Spec is built by deterministic code.
+
+Here is how I see the other approaches. I only list what I could verify in their own docs, and I have not benchmarked any of them against Zero Dash.
+
+| Approach | What it does | How it differs from Zero Dash |
+| --- | --- | --- |
+| v0 | Builds apps and components as code from a prompt, which you review and deploy | Works on code at build time, so there is no runtime canvas for end users |
+| AI SDK `streamUI` | The model responds with React Server Components streamed to the client | The AI SDK docs mark RSC as experimental and recommend AI SDK UI for production. Here the model's output is a validated Spec, not components |
+| CopilotKit | Registers your React components as tools so an agent can render them in chat | Great for chat based assistants. My goal was a canvas that replaces the chat |
+| Thesys C1 | An API that returns a UI specification, rendered with their React SDK | A hosted service. Thesys has since launched OpenUI, an open source format, and published its own benchmark against JSON formats like json-render, which I have not reproduced |
+
+None of these is wrong. They solve nearby problems. If you are building an assistant, CopilotKit or the AI SDK may fit better than my setup. I picked json-render because I wanted a catalog I could validate, and Jev because the hard part was choosing among approved blocks, not writing a full tree token by token.
+
+## Where it could be useful
+
+I would try this pattern where people ask many one-off questions over data they already trust.
+
+- **ERP and back office.** Invoices, credit notes, payroll, stock and attendance questions that never made it into a saved report. This is what the demo is built around.
+- **SMB business intelligence.** Small companies without an analyst, where the owner asks for a table and a chart in plain language. The demo has a seeded SaaS dataset with 2,481 customers for this.
+- **Support and ops.** Compound questions that need a table and a chart on one screen. I have not built this one, so treat it as an idea.
+
+## Honest limits
+
+- **The ERP is simulated.** It is a fictional Dominican company, not a live Odoo or any real system. A real deployment needs authenticated, company scoped providers and agreed accounting definitions.
+- **The APIs are experimental.** `experimental_composeSpec` and `experimental_createEvaluator` can change without a major release. I pinned json-render to a specific source revision for that reason.
+- **Memory is in the code.** The recipe registry is curated by hand. It is not a shared store that learns across users.
+- **A valid Spec is not always a useful one.** Validation catches the wrong shape. It does not guarantee the best layout.
+- **Not every question works.** The demo says so when it cannot answer, which I prefer to a confident wrong chart.
+- **Spanish first.** The planner prompt is written for Spanish business questions, so ERP questions work best in Spanish.
+- **Voice depends on the browser.** Chromium based browsers give the best result.
+
+## Try it
+
+Open [jevdash.vercel.app](https://jevdash.vercel.app) and start from the overview. Click into revenue, then enterprise, then ask why enterprise revenue dropped this month. Open Developer Mode with Ctrl or Cmd plus Shift plus D to see how each answer was composed.
+
+If you want to run it yourself, clone the [repo](https://github.com/fraineralex/zero-dashboard) and run `pnpm dev`. Add an `AI_GATEWAY_API_KEY` if you want the Luna and Jev paths locally.
+
+If you are building generative UI on top of business data, start with a catalog and a read-only executor. Let the model argue about layout and plan shape, and keep the ledger out of its hands.
+
+## References
+
+1. [zero-dashboard repository](https://github.com/fraineralex/zero-dashboard)
+2. [json-render](https://json-render.dev/)
+3. [AI SDK RSC overview](https://ai-sdk.dev/docs/ai-sdk-rsc/overview)
+4. [CopilotKit, components as tools](https://docs.copilotkit.ai/generative-ui)
+5. [Thesys, what is C1](https://docs.thesys.dev/legacy/guides/what-is-thesys-c1), [OpenUI](https://www.openui.com/docs) and [the OpenUI launch post](https://www.linkedin.com/posts/thesysdev_we-are-launching-openui-the-open-standard-activity-7437512875272990720-ML2e)
+6. [v0 docs](https://v0.app/docs)

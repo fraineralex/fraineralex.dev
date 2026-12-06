@@ -177,3 +177,26 @@
 [data-rehype-pretty-code-title] + pre {
   @apply mt-0;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .content img,
+  .content pre,
+  .content p,
+  .content h2,
+  .content h3,
+  .content h4,
+  .content h5,
+  .content h6,
+  .content small,
+  .content li,
+  .content a,
+  .subscribe,
+  .home-header,
+  .cover {
+    animation: none !important;
+    animation-timeline: auto !important;
+    animation-range: normal !important;
+    view-timeline-name: none !important;
+    view-timeline-axis: block !important;
+  }
+}

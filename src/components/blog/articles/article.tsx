@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { Card } from './card'
 import '@/styles/blog/article.css'
 import { Locale } from '@/i18n-config'
+import { blogDateTime, formatBlogDate } from '@/lib/blog-date'
 
 type Props = {
   post: Post
@@ -17,6 +18,11 @@ type Props = {
 export const Article: React.FC<Props> = ({ post, views, isTopArticle, lang, priority }) => {
   const imageSrc = isTopArticle ? (post.heroCard || post.hero) : post.hero
   const aspectRatio = isTopArticle ? '8 / 11' : '15 / 7'
+  const postLang = (lang ?? (post.lang as Locale) ?? 'en') as Locale
+  const readLabel = postLang === 'es'
+    ? `Solo ${post.readTime} min de lectura`
+    : `Just ${post.readTime} min read`
+  const compactNumberLocale = postLang === 'es' ? 'es-DO' : 'en-US'
   const imageStyles: {} = isTopArticle
     ? { aspectRatio, objectFit: 'cover', height: '100%' }
     : { aspectRatio, objectFit: 'cover', width: '100%' }
@@ -45,10 +51,8 @@ export const Article: React.FC<Props> = ({ post, views, isTopArticle, lang, prio
           <div className='flex justify-between gap-2 items-center'>
             <span className='text-xs duration-1000 text-zinc-300 group-hover:text-zinc-200 group-hover:border-zinc-200 drop-shadow-orange'>
               {post?.date ? (
-                <time dateTime={new Date(post.date).toISOString()}>
-                  {Intl.DateTimeFormat(undefined, {
-                    dateStyle: 'medium'
-                  }).format(new Date(post.date))}
+                <time dateTime={blogDateTime(post.date)}>
+                  {formatBlogDate(post.date, postLang, 'long')}
                 </time>
               ) : (
                 <span>SOON</span>
@@ -56,7 +60,7 @@ export const Article: React.FC<Props> = ({ post, views, isTopArticle, lang, prio
             </span>
             <span className='text-zinc-500 text-xs  flex items-center gap-1 group-hover:text-zinc-400'>
               <Eye className='w-4 h-4' />{' '}
-              {Intl.NumberFormat('en-US', { notation: 'compact' }).format(
+              {Intl.NumberFormat(compactNumberLocale, { notation: 'compact' }).format(
                 views
               )}
             </span>
@@ -69,7 +73,7 @@ export const Article: React.FC<Props> = ({ post, views, isTopArticle, lang, prio
           </p>
           <div className='mt-auto pt-4'>
             <p className='hidden text-zinc-200 group-hover:text-white lg:block'>
-              Just {post.readTime} min read <span aria-hidden='true'>&rarr;</span>
+              {readLabel} <span aria-hidden='true'>&rarr;</span>
             </p>
           </div>
         </article>

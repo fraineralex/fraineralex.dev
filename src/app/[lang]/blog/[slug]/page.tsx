@@ -15,6 +15,7 @@ import { allPosts, getPostContent } from '@/lib/posts'
 import { Locale, i18n } from '@/i18n-config'
 import { getDictionary } from '@/get-dictionary'
 import { localizedUrl, SITE_URL } from '@/lib/site-metadata'
+import { blogDateTime, formatBlogDate } from '@/lib/blog-date'
 
 // Static pages - only regenerate on new deploy
 export const revalidate = false
@@ -77,6 +78,10 @@ export async function generateMetadata (
     languages['es-DO'] = localizedUrl('es', `/blog/${slug}`)
   }
 
+  const socialImageAlt = lang === 'es'
+    ? 'Vista de Zero Dash con pregunta de nómina, gráfico y filas auditables'
+    : 'Zero Dash view with a payroll question, chart, and auditable rows'
+
   return {
     title: post.title,
     description: post.description,
@@ -93,8 +98,9 @@ export async function generateMetadata (
       images: [
         {
           url: `${SITE_URL}${post.hero}`,
-          width: 1920,
-          height: 1080
+          width: 1672,
+          height: 941,
+          alt: socialImageAlt
         },
         ...previousImages
       ],
@@ -111,8 +117,9 @@ export async function generateMetadata (
       images: [
         {
           url: `${SITE_URL}${post.hero}`,
-          width: 1920,
-          height: 1080
+          width: 1672,
+          height: 941,
+          alt: socialImageAlt
         }
       ]
     }
@@ -134,6 +141,11 @@ export default async function PostPage ({ params }: Props) {
   if (!content) {
     notFound()
   }
+  const heroAlt = post.slug === 'zero-dash-generative-ui'
+    ? lang === 'es'
+      ? 'Resultado de una pregunta de nómina en Zero Dash con gráfico y tabla de respaldo'
+      : 'Zero Dash payroll question result with chart and supporting table'
+    : post.description
 
   // ViewCount is wrapped in Suspense for streaming - the view count 
   // loads async while the rest of the static page renders immediately
@@ -156,7 +168,7 @@ export default async function PostPage ({ params }: Props) {
           className='rounded-xl mx-auto w-full'
           style={{ minWidth: '80%' }}
           src={post.hero}
-          alt={post.title}
+          alt={heroAlt}
           width={800}
           height={427}
           priority
@@ -172,14 +184,12 @@ export default async function PostPage ({ params }: Props) {
         <span className='mb-2 md:mb-0 leading-loose'>
           {post.updated && <span>{dictionary.updatedOn}</span>}{' '}
           <time
-            dateTime={new Date(post.updated || post.date).toISOString()}
+            dateTime={blogDateTime(post.updated || post.date)}
             className={`${
               post.updated ? 'underline underline-offset-4 mb-2' : undefined
             }`}
           >
-            {Intl.DateTimeFormat(undefined, {
-              dateStyle: 'medium'
-            }).format(new Date(post.updated || post.date))}
+            {formatBlogDate(post.updated || post.date, lang, 'long')}
           </time>{' '}
           <span className='px-1 md:px-4'>-</span>
           <span className='me-2 md:me-0'>
@@ -226,7 +236,7 @@ export default async function PostPage ({ params }: Props) {
       </small>
 
       <article className='max-w-6xl mx-auto md:max-w-4xl px-4 md:px-8 content pb-12'>
-        <Mdx source={content} />
+        <Mdx source={content} lang={lang} />
       </article>
       <Subscribe dictionary={dictionary.newsletter} />
     </section>

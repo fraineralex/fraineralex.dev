@@ -74,6 +74,9 @@
 }
 .content table {
   @apply w-full;
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
 }
 .content tr {
   @apply m-0 border-t border-slate-800 p-0 even:bg-slate-700;
@@ -95,6 +98,12 @@
 }
 .content td[align="right"] {
   @apply text-right;
+}
+.content table thead,
+.content table tbody {
+  display: table;
+  width: max-content;
+  min-width: 100%;
 }
 .content pre {
   @apply mt-6 mb-4 overflow-x-auto rounded-lg bg-slate-900 py-4 px-4 border-0;
@@ -126,5 +135,12 @@
 @supports (font-size: clamp(1rem, 4.25vw, 5rem)) {
   .tag h1 {
     font-size: clamp(1rem, 4.25vw, 5rem) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .content th,
+  .content td {
+    @apply px-3 py-2 text-sm;
   }
 }

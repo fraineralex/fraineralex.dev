@@ -8,6 +8,7 @@ import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import BlogAutoplayVideo from "@/components/blog/blog-autoplay-video";
 import JevPlaygroundEmbed from "@/components/blog/jev-playground-embed";
+import { Locale } from "@/i18n-config";
 
 const components = {
 	Image,
@@ -17,9 +18,11 @@ const components = {
 
 interface MdxProps {
 	source: string;
+	lang: Locale;
 }
 
-export async function Mdx({ source }: MdxProps) {
+export async function Mdx({ source, lang }: MdxProps) {
+	const anchorLabel = lang === "es" ? "Ir a la sección" : "Link to section";
 	return (
 		<div className="mdx">
 			<MDXRemote
@@ -41,7 +44,7 @@ export async function Mdx({ source }: MdxProps) {
 								{
 									properties: {
 										className: ["subheading-anchor"],
-										ariaLabel: "Link to section",
+										ariaLabel: anchorLabel,
 									},
 								},
 							],

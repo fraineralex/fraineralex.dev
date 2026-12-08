@@ -14,6 +14,7 @@ import { allPosts } from '@/lib/posts'
 import { getDictionary } from '@/get-dictionary'
 import { Metadata } from 'next'
 import { localizedUrl } from '@/lib/site-metadata'
+import { blogDateTime, formatBlogDate } from '@/lib/blog-date'
 
 // Static pages - only regenerate on new deploy
 export const dynamicParams = false
@@ -121,10 +122,8 @@ export default async function BlogPage ({ params }: Props) {
                   <div className='flex items-center justify-between gap-2'>
                     <div className='text-xs text-zinc-100'>
                       {featured.date ? (
-                        <time dateTime={new Date(featured.date).toISOString()}>
-                          {Intl.DateTimeFormat(undefined, {
-                            dateStyle: 'medium'
-                          }).format(new Date(featured.date))}
+                        <time dateTime={blogDateTime(featured.date)}>
+                          {formatBlogDate(featured.date, lang, 'long')}
                         </time>
                       ) : (
                         <span>{home.soon}</span>

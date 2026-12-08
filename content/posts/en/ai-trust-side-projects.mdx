@@ -1,0 +1,114 @@
+---
+title: "AI Trust Without Production on the Line"
+description: "You can't build trust in AI, or figure out which rules to configure, if you only use it for production work at your job. Side projects are the lab where an unexpected result isn't a big deal."
+date: "2026-12-08"
+url: "/"
+hero: "/images/blog/posts/cover/ai-trust-side-projects-en.png"
+heroCard: "/images/blog/posts/cover/ai-trust-side-projects-card.png"
+tags: ["career"]
+published: true
+lang: 'en'
+---
+
+If an AI agent does something weird in production, that's not a lesson. That's an incident.
+
+So at work, most people use AI with gloves on. Small changes, every line reviewed.
+
+Fair enough. But you never find out where it breaks, or how much you can trust it.
+
+So: production at work, the lab in my side projects.
+
+## Trust comes from reps
+
+I trust a test I've seen fail when it should fail. AI is the same.
+
+You only know how far to let it go after watching it work many times.
+
+Production reps are expensive. Each mistake costs time, client trust, or data.
+
+In a side project, something looks off, you write it down, you keep going.
+
+## What I test in my side projects
+
+Zero Dash is my generative UI project built with the Jev models. Ask it a business question, like how your payroll is distributed, and it builds a dashboard from scratch.
+
+It was where I tested how much control to give the model.
+
+The answer: not much. The model proposes a plan, but the server owns the data source, filters and math, and only runs fields on an allowlist.
+
+If a piece of data can't be represented, the app says so instead of making it up. Full story in [Zero Dash: The Dashboard Without a Dashboard](/blog/zero-dash-generative-ui).
+
+Jev Agent is my personal agent for the Comet browser. The question here: how much autonomy do I give an agent that does things for me on the web?
+
+One rule that came out of it: an accepted task isn't a completed task. The agent needs a later observation to confirm it.
+
+A draft isn't a sent message, and a sent message isn't a saved record.
+
+Some tasks also wait for confirmation in the panel. And the planner's tools can't change settings or lower safety thresholds.
+
+My Cursor, Claude Code and Codex workflow is another lab. I try instruction files like `AGENTS.md` and `CLAUDE.md`, rules per project, MCP servers and subagents.
+
+Write a rule, watch the agent follow it, adjust. If an instruction is ambiguous, the agent shows me fast.
+
+## How those lessons flow back into work
+
+At VB Solutions I build production MCP servers and an ERP AI agent that infers the user's intent and calls tools. It has read-only database access and a scoped set of write functions.
+
+Same pattern: allowlists, read-only by default, scoped writes, confirmation before calling something done.
+
+The difference is that at work those limits arrive already tested.
+
+1. Try something new in a side project, freely.
+2. Watch what the AI does when nobody is watching it closely.
+3. Turn that into a rule, a limit, or a test.
+4. Take it to work.
+
+Production isn't where you discover the limits of AI. It's where you apply the limits you already know.
+
+## They did it too
+
+Lauren Tan (@poteto on X) works on Grok Bot and Cursor at SpaceX AI. She's on the React core team and used to work on React Compiler at Meta.
+
+In [this interview with Matt Pocock](https://www.youtube.com/watch?v=MN9dGgmLyso&t=118s), she says that after Meta she took a month off because she was burnt out, and jokes: what do you do when you're burnt out? "You go and start a new side project."
+
+In that project she got hooked on making her AI setup more efficient:
+
+> "I was creating skills and I was finding it quite difficult to measure the output, the impact of the skill as well. So I was kind of flying blind, but I was iterating really fast."
+
+That project became the base of pstack, her personal set of skills. When she joined Cursor she had dropped her personal skills.
+
+Then she realized that "a lot of the lessons I had learned from building the initial set of skills were very relevant, especially around things like verification."
+
+<div class="embed-responsive aspect-ratio-16/9">
+  <iframe
+    src="https://www.youtube.com/embed/MN9dGgmLyso?start=118&end=361&rel=0"
+    title="Lauren Tan on how she climbed the trust ladder, with Matt Pocock"
+    loading="lazy"
+    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    referrerPolicy="strict-origin-when-cross-origin"
+    allowFullScreen
+  ></iframe>
+</div>
+
+Later ([26:29](https://www.youtube.com/watch?v=MN9dGgmLyso&t=1589s)), she says that if you haven't spent time "building trust in your agents and building skills and tools," you get stuck at the bottom of the trust ladder, micromanaging your agents.
+
+In September she posted a talk called ["here's how i shipped 2,500 PRs last month to production"](https://x.com/poteto/status/2102050467505430555). (Quotes are lightly trimmed of filler words.)
+
+She's not the only one:
+
+- DHH builds Omarchy, his Linux distro, and [says on X](https://x.com/dhh/status/2087538364580835804) it is "leaning fully into the future and the age of agents." Omarchy's own manual treats its agent skill as [experimental](https://learn.omacom.io/2/the-omarchy-manual/107/ai): run plan mode first and be ready to roll back.
+- Theo (t3.gg) spent months on ts-rust, a TypeScript compiler port to Rust. [His words](https://x.com/theo/status/2107789940482621795): about $400k of Codex tokens got nowhere, about $20k of Opus got there in two weeks. He uses it for type checking in T3 Code, which he says has [over half a million users](https://x.com/theo/status/2110713238593908868).
+- Jarred Sumner called the Rust port of Bun ["a fun experiment, and not a decision"](https://x.com/jarredsumner/status/2051595933704761618). The guardrail was Bun's existing test suite, which he [said passed 99.8%](https://x.com/jarredsumner/status/2053047748191232310) of tests on Linux. Here's the [full story](https://bun.com/blog/bun-in-rust).
+
+Experiment, wrap it in a hard check, then do the big thing.
+
+## A short checklist to start
+
+- Pick a side project where a weird result doesn't affect anyone.
+- Change one thing at a time: a rules file, a new model, an MCP tool, or a level of autonomy.
+- Let the agent run end to end once. Review every step, not just the result.
+- Write down every odd behavior and which rule would have prevented it.
+- Add that rule to your instruction file and test again.
+- Once it holds up over several reps, bring it to work.
+
+Give AI room to fail. Just do it where failing is cheap.

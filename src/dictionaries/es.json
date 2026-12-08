@@ -1196,9 +1196,9 @@
     "home": {
       "topArticles": {
         "label": "Artículos Destacados",
-        "featured": "mastering-git-commit-messages",
-        "top2": "crafting-react-hooks",
-        "top3": "how-to-install-multiple-versions-nodejs-nvm"
+        "featured": "zero-dash-generative-ui",
+        "top2": "jev-generative-ui",
+        "top3": "crafting-react-hooks"
       },
       "title": {
         "main": "Frainer's Blog",

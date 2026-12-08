@@ -1,0 +1,114 @@
+---
+title: "Confianza en la IA sin producción de por medio"
+description: "No puedes confiar en la IA, ni saber qué reglas configurarle, si solo la usas en producción en el trabajo. Los side projects son el laboratorio donde un resultado inesperado no es la gran cosa."
+date: "2026-12-08"
+url: "/"
+hero: "/images/blog/posts/cover/ai-trust-side-projects-es.png"
+heroCard: "/images/blog/posts/cover/ai-trust-side-projects-card.png"
+tags: ["career"]
+published: true
+lang: 'es'
+---
+
+Si un agente de IA hace algo raro en producción, eso no es una lección. Es un incidente.
+
+Por eso en el trabajo mucha gente usa la IA con pinzas. Cambios pequeños, cada línea revisada.
+
+Tiene sentido. Pero así nunca sabes dónde falla, ni cuánto puedes confiar en ella.
+
+Así que: producción en el trabajo, laboratorio en mis side projects.
+
+## La confianza viene de las repeticiones
+
+Confío en un test que he visto fallar cuando tenía que fallar. Con la IA es igual.
+
+Solo sabes hasta dónde dejarla llegar después de verla trabajar muchas veces.
+
+En producción esas repeticiones salen caras. Cada error cuesta tiempo, confianza del cliente o datos.
+
+En un side project algo sale raro, lo anotas y sigues.
+
+## Qué pruebo en mis side projects
+
+Zero Dash es mi proyecto de UI generativa con los modelos Jev. Le haces una pregunta de negocio, por ejemplo cómo se distribuye tu nómina, y arma un dashboard desde cero.
+
+Ahí probé cuánto control darle al modelo.
+
+Respuesta: poco. El modelo propone un plan, pero el servidor manda en el origen de los datos, los filtros y la aritmética, y solo corre campos de una allowlist.
+
+Si un dato no se puede representar, la app lo dice en vez de inventarlo. La historia completa está en [Zero Dash: El dashboard sin dashboard](/es/blog/zero-dash-generative-ui).
+
+Jev Agent es mi agente personal para el navegador Comet. Aquí la pregunta era otra: ¿cuánta autonomía le doy a un agente que hace cosas por mí en la web?
+
+Una regla que salió de ahí: una tarea aceptada no es una tarea completada. El agente necesita una observación posterior que lo confirme.
+
+Un borrador no es un mensaje enviado, y un mensaje enviado no es un registro guardado.
+
+También hay tareas que esperan confirmación en el panel. Y las herramientas del planner no pueden cambiar la configuración ni bajar umbrales de seguridad.
+
+Mi flujo con Cursor, Claude Code y Codex es otro laboratorio. Ahí pruebo archivos de instrucciones como `AGENTS.md` y `CLAUDE.md`, reglas por proyecto, servidores MCP y subagentes.
+
+Escribo una regla, veo cómo la sigue el agente, la ajusto. Si una instrucción es ambigua, el agente me lo demuestra rápido.
+
+## Cómo esas lecciones vuelven al trabajo
+
+En VB Solutions construyo servidores MCP de producción y un agente de IA para el ERP que entiende la intención del usuario y llama herramientas. Tiene acceso de solo lectura a la base de datos y funciones de escritura acotadas.
+
+Mismo patrón: allowlists, solo lectura por defecto, escrituras acotadas, confirmación antes de dar algo por hecho.
+
+La diferencia es que al trabajo esos límites llegan ya probados.
+
+1. Prueba algo nuevo en un side project, con libertad.
+2. Mira qué hace la IA cuando nadie la vigila de cerca.
+3. Convierte eso en una regla, un límite o un test.
+4. Llévalo al trabajo.
+
+Producción no es donde descubres los límites de la IA. Es donde aplicas los límites que ya conoces.
+
+## Otros lo hicieron igual
+
+Lauren Tan (@poteto en X) trabaja en Grok Bot y Cursor en SpaceX AI, es parte del equipo core de React y antes trabajó en React Compiler en Meta.
+
+En [esta entrevista con Matt Pocock](https://www.youtube.com/watch?v=MN9dGgmLyso&t=118s) cuenta que después de Meta se tomó un mes libre porque estaba quemada, y bromea: ¿qué haces cuando estás quemada? "Empiezas un side project nuevo."
+
+En ese proyecto se enganchó con hacer más eficiente su setup de IA:
+
+> "Estaba creando skills y me costaba bastante medir el resultado, el impacto de cada skill. Así que iba a ciegas, pero iterando muy rápido."
+
+Ese proyecto terminó siendo la base de pstack, su set personal de skills. Cuando entró a Cursor había dejado sus skills personales.
+
+Después se dio cuenta de que "muchas de las lecciones que aprendí construyendo mi primer set de skills eran muy relevantes, sobre todo en cosas como la verificación."
+
+<div className="embed-responsive aspect-ratio-16/9">
+  <iframe
+  src="https://www.youtube.com/embed/MN9dGgmLyso?start=118&end=361&rel=0"
+  title="Lauren Tan sobre cómo subió la escalera de confianza, con Matt Pocock"
+  loading="lazy"
+  allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+  referrerPolicy="strict-origin-when-cross-origin"
+  allowFullScreen
+/>
+</div>
+
+Más adelante ([26:29](https://www.youtube.com/watch?v=MN9dGgmLyso&t=1589s)) dice que si no has dedicado tiempo a "construir confianza en tus agentes y construir skills y herramientas", te quedas abajo en la escalera de confianza, microgestionando a tus agentes.
+
+En septiembre publicó una charla llamada ["here's how i shipped 2,500 PRs last month to production"](https://x.com/poteto/status/2102050467505430555). (Las citas están traducidas del inglés y sin muletillas.)
+
+No es la única:
+
+- DHH construye Omarchy, su distro de Linux, y [dice en X](https://x.com/dhh/status/2087538364580835804) que está apostando por completo al futuro y a la era de los agentes. El propio manual de Omarchy trata su skill de agente como [experimental](https://learn.omacom.io/2/the-omarchy-manual/107/ai): usa plan mode primero y prepárate para revertir.
+- Theo (t3.gg) pasó meses en ts-rust, un port del compilador de TypeScript a Rust. [En sus palabras](https://x.com/theo/status/2107789940482621795): unos 400 mil dólares en tokens de Codex no llegaron a ningún lado, y unos 20 mil en Opus lo lograron en dos semanas. Lo usa para el type checking de T3 Code, que según él tiene [más de medio millón de usuarios](https://x.com/theo/status/2110713238593908868).
+- Jarred Sumner llamó al port de Bun a Rust ["un experimento divertido, y no una decisión"](https://x.com/jarredsumner/status/2051595933704761618). El guardrail fue el test suite que Bun ya tenía, que según él [pasaba el 99.8 %](https://x.com/jarredsumner/status/2053047748191232310) de las pruebas en Linux. Aquí está la [historia completa](https://bun.com/blog/bun-in-rust).
+
+Experimenta, rodéalo de una verificación dura y después haz lo grande.
+
+## Una lista corta para empezar
+
+- Escoge un side project donde un resultado raro no afecte a nadie.
+- Cambia una sola cosa a la vez: un archivo de reglas, un modelo nuevo, una herramienta MCP o un nivel de autonomía.
+- Deja que el agente corra de punta a punta una vez. Revisa cada paso, no solo el resultado.
+- Anota cada comportamiento raro y qué regla lo habría evitado.
+- Pon esa regla en tu archivo de instrucciones y vuelve a probar.
+- Cuando aguante varias repeticiones, llévala al trabajo.
+
+Dale espacio a la IA para fallar. Solo que sea donde fallar es barato.

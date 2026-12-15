@@ -53,30 +53,10 @@ export default async function BlogPage ({ params }: Props) {
   const slugs = allPosts.map(post => post.slug)
   const views = await getAllViewCounts(slugs)
 
-  const localizedPosts = allPosts
-    .filter(post => post.lang === lang && post.published)
-    .sort(
-      (a, b) =>
-        new Date(b.date ?? Number.POSITIVE_INFINITY).getTime() -
-        new Date(a.date ?? Number.POSITIVE_INFINITY).getTime()
-    )
-  let sorted = localizedPosts
+  const localizedPosts = allPosts.filter(post => post.lang === lang && post.published)
+  const [featured, top2, top3] = localizedPosts
   const thereAreFourPosts = localizedPosts.length >= 4
-
-  let featured = localizedPosts[0]
-  let top2 = localizedPosts[1]
-  let top3 = localizedPosts[2]
-
-  if (thereAreFourPosts) {
-    featured =
-      localizedPosts.find(post => post?.slug === home.topArticles.featured) ?? localizedPosts[0]
-
-    top2 = localizedPosts.find(post => post?.slug === home.topArticles.top2) ?? localizedPosts[1]
-
-    top3 = localizedPosts.find(post => post?.slug === home.topArticles.top3) ?? localizedPosts[2]
-    const excludedSlugs = new Set([featured?.slug, top2?.slug, top3?.slug].filter(Boolean))
-    sorted = localizedPosts.filter(post => !excludedSlugs.has(post.slug))
-  }
+  const sorted = thereAreFourPosts ? localizedPosts.slice(3) : localizedPosts
 
   return (
     <div className='relative'>

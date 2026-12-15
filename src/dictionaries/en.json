@@ -1192,10 +1192,7 @@
   "blog": {
     "home": {
       "topArticles": {
-        "label": "Top Articles",
-        "featured": "zero-dash-generative-ui",
-        "top2": "jev-generative-ui",
-        "top3": "crafting-react-hooks"
+        "label": "Top Articles"
       },
       "title": {
         "main": "Blog Posts",

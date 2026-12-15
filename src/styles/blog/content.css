@@ -10,7 +10,7 @@
 }
 .content h2 {
   text-wrap: balance;
-  @apply mt-10 scroll-m-20 border-b border-b-slate-300 pb-1 text-3xl font-semibold tracking-tight first:mt-0 font-calsans text-white;
+  @apply mt-10 scroll-m-20 border-b border-b-slate-300/20 pb-1 text-3xl font-semibold tracking-tight first:mt-0 font-calsans text-white;
 }
 .content h3 {
   text-wrap: balance;

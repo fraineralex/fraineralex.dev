@@ -1195,10 +1195,7 @@
   "blog": {
     "home": {
       "topArticles": {
-        "label": "Artículos Destacados",
-        "featured": "zero-dash-generative-ui",
-        "top2": "jev-generative-ui",
-        "top3": "crafting-react-hooks"
+        "label": "Artículos Destacados"
       },
       "title": {
         "main": "Frainer's Blog",
